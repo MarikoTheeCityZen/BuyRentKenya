@@ -34,7 +34,7 @@ def wait(drive,locator,t=20):
 
 #Function to click on cookies accept button
 def click_cookies(drive):
-    cookies=drive.find_element(By.ID, "onetrust-accept-btn-handler")
+    cookies=drive.find_element(By.ID, "cookiescript_accept")
     drive.execute_script("arguments[0].scrollIntoView()",cookies)
     drive.execute_script("arguments[0].click()",cookies)
     
@@ -45,7 +45,7 @@ click_cookies(driver)
 time.sleep(3)"""
 
 #Waiting for the page to load and accepting cookies
-wait(driver,(By.ID, "onetrust-accept-btn-handler"))
+wait(driver,(By.ID, "cookiescript_accept"))
 click_cookies(driver)
 
  #Determining the total number of pages        
@@ -107,7 +107,7 @@ def get_data(soup):
         sec_wait.until(EC.element_to_be_clickable((By.ID, "onetrust-accept-btn-handler")))
         #wait(sec_driver,(By.ID, "onetrust-accept-btn-handler"))"""
         #Waiting for the secondary page to load and accepting cookies
-        wait(sec_driver,(By.ID, "onetrust-accept-btn-handler"))
+        wait(sec_driver,(By.ID, "cookiescript_accept"))
         click_cookies(sec_driver)
         time.sleep(3)
         
@@ -158,20 +158,27 @@ def get_data(soup):
         print(f'listing {count+1} done')
  
 #Looping through all pages and extracting basic and secondary data
-for page in range(pages):
-    wait(driver,(By.CLASS_NAME,"listing-card"))
-    soup=BeautifulSoup(driver.page_source, 'html.parser')
-    get_data(soup)
-    click_next_page()
-    print(f'page {page+1} done')
+try:
+    for page in range(pages):
+        wait(driver,(By.CLASS_NAME,"listing-card"))
+        soup=BeautifulSoup(driver.page_source, 'html.parser')
+        get_data(soup)
+        click_next_page()
+        print(f'page {page+1} done')
+except Exception as e:
+    print(f" error occurred on page :{page+1}", e)
+finally:
+    fields=['posted_on','title', 'description', 'location', 'area', 'price', 'bedrooms', 'bathrooms','house_link','amenities','agencyName','agencyNumber','agentLink']
+    with open('housedata.csv','w',newline='',encoding='utf-8') as obj:
+        writer=csv.DictWriter(obj,fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(data)
+    driver.quit()       
+            
 
 #Saving data to a CSV file
-fields=['posted_on','title', 'description', 'location', 'area', 'price', 'bedrooms', 'bathrooms','house_link','amenities','agencyName','agencyNumber','agentLink']
-with open('trial.csv','w',newline='',encoding='utf-8') as obj:
-    writer=csv.DictWriter(obj,fieldnames=fields)
-    writer.writeheader()
-    writer.writerows(data)
+
 
 #Closing the browser
-driver.quit()
+
 
